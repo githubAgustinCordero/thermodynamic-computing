@@ -1,0 +1,15 @@
+# Dependencias para el proyecto de benchmark
+numpy>=1.21.0
+jax>=0.4.0
+jaxlib>=0.4.0
+scikit-learn>=1.0.0
+matplotlib>=3.5.0
+psutil>=5.8.0
+
+# THRML (Computación Termodinámica)
+# Instalar desde: https://github.com/extropic-ai/thrml
+# pip install git+https://github.com/extropic-ai/thrml.git
+
+# Opcional para mejores gráficos
+seaborn>=0.11.0</content>
+<parameter name="filePath">/var/www/agubot.ddns.net/thermodynamic-computing/benchmark-project/requirements.txt

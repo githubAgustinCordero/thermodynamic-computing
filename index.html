@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computación Termodinámica • THRML Experimental</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #0f172a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-2: #a78bfa;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0b1220 0%, #1a1f3a 100%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, rgba(96,165,250,0.1) 0%, rgba(167,139,250,0.1) 100%);
+      border-radius: 20px;
+      margin-bottom: 40px;
+      border: 2px solid rgba(96,165,250,0.2);
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle { color: var(--muted); font-size: 1.1rem; }
+    .info-card {
+      background: var(--card);
+      padding: 30px;
+      border-radius: 16px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(148,163,184,0.2);
+    }
+    .info-card h2 {
+      color: var(--accent);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(96,165,250,0.2);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 30px 0; }
+    .feature-card {
+      background: linear-gradient(135deg, rgba(96,165,250,0.05) 0%, rgba(167,139,250,0.05) 100%);
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid rgba(96,165,250,0.3);
+      transition: transform 0.3s ease;
+    }
+    .feature-card:hover { transform: translateY(-5px); }
+    .feature-card h3 { color: var(--accent-2); margin-bottom: 10px; }
+    
+    /* Simulador Ising */
+    .simulator {
+      background: var(--card);
+      padding: 30px;
+      border-radius: 16px;
+      border: 2px solid rgba(34,197,94,0.3);
+      margin: 30px 0;
+    }
+    .simulator h2 {
+      color: var(--ok);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    #heatCanvas {
+      width: 100%;
+      max-width: 800px;
+      height: 300px;
+      border: 2px solid rgba(96,165,250,0.3);
+      border-radius: 12px;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto 20px;
+      background: linear-gradient(135deg, #0b1220 0%, #1a1f3a 100%);
+    }
+    #pottsCanvas {
+      width: 100%;
+      max-width: 500px;
+      height: 500px;
+      border: 2px solid rgba(167,139,250,0.3);
+      border-radius: 12px;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto 20px;
+      background: #000;
+    }
+    #tspCanvas, #rbmCanvas, #graphCanvas {
+      width: 100%;
+      max-width: 600px;
+      height: 400px;
+      border: 2px solid rgba(96,165,250,0.3);
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1a1f3a 100%);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .control-group label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    button {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    button:hover { transform: scale(1.05); background: var(--accent-2); }
+    button:active { transform: scale(0.95); }
+    input[type="range"] {
+      width: 150px;
+      accent-color: var(--accent);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .stat-box {
+      background: rgba(96,165,250,0.1);
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid rgba(96,165,250,0.3);
+    }
+    .stat-label { font-size: 0.85rem; color: var(--muted); }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-top: 5px; }
+    
+    code {
+      background: rgba(96,165,250,0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      color: var(--accent);
+    }
+    .code-block {
+      background: #000;
+      padding: 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 15px 0;
+      border: 1px solid rgba(96,165,250,0.3);
+    }
+    .code-block pre { color: #22c55e; font-family: 'Courier New', monospace; }
+    
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    a:hover { color: var(--accent-2); text-decoration: underline; }
+    
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(96,165,250,0.1);
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(96,165,250,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">
+      <i class="fas fa-arrow-left"></i> Volver al Portfolio
+    </a>
+
+    <header>
+      <h1>⚡ Computación Termodinámica</h1>
+      <p class="subtitle">Simulación de Modelos Probabilísticos usando Principios de Física Termodinámica</p>
+      <div style="margin-top: 15px;">
+        <span class="badge">🧪 EXPERIMENTAL</span>
+        <span class="badge">🔬 FÍSICA + IA</span>
+        <span class="badge">🌡️ THRML</span>
+      </div>
+    </header>
+
+    <div class="info-card">
+      <h2><i class="fas fa-lightbulb"></i> ¿Qué es la Computación Termodinámica?</h2>
+      <p>
+        La <strong>computación termodinámica</strong> es un paradigma revolucionario que usa principios de la termodinámica
+        (entropía, energía, temperatura) para realizar cálculos complejos de manera más eficiente energéticamente.
+      </p>
+      <p style="margin-top: 15px;">
+        En lugar de usar transistores tradicionales, estos sistemas modelan la computación como sistemas físicos que
+        <strong>buscan estados de mínima energía</strong>, similar a cómo las moléculas en un gas alcanzan equilibrio térmico.
+      </p>
+      <p style="margin-top: 15px;">
+        <strong>Extropic AI</strong> está desarrollando hardware especializado para hacer esto masivamente más eficiente,
+        y <strong>THRML</strong> es su biblioteca de software para prototipado.
+      </p>
+    </div>
+
+    <div class="info-card">
+      <h2><i class="fas fa-project-diagram"></i> THRML Library</h2>
+      <p>
+        <strong>THRML</strong> (Thermodynamic Hypergraphical Model Library) es una biblioteca en JAX/Python que simula
+        <strong>Modelos Probabilísticos Gráficos (PGMs)</strong> usando <strong>muestreo de Gibbs</strong>.
+      </p>
+      
+      <div class="grid" style="margin-top: 20px;">
+        <div class="feature-card">
+          <h3>🎲 Muestreo de Gibbs</h3>
+          <p>Algoritmo MCMC que explora distribuciones de probabilidad complejas actualizando variables iterativamente.</p>
+        </div>
+        <div class="feature-card">
+          <h3>🧲 Modelos Ising</h3>
+          <p>Sistema de spins binarios (+1/-1) con interacciones locales. Originalmente de física estadística.</p>
+        </div>
+        <div class="feature-card">
+          <h3>⚡ Aceleración GPU</h3>
+          <p>Usa JAX para paralelización masiva en GPUs, competitivo con hardware especializado.</p>
+        </div>
+        <div class="feature-card">
+          <h3>🔬 Energy-Based Models</h3>
+          <p>Modelos donde cada configuración tiene una "energía" - configuraciones de baja energía son más probables.</p>
+        </div>
+        <div class="feature-card">
+          <h3>🌐 Grafos Heterogéneos</h3>
+          <p>Soporta nodos con diferentes tipos de estados (binarios, categóricos, continuos).</p>
+        </div>
+        <div class="feature-card">
+          <h3>🧠 Machine Learning</h3>
+          <p>Útil para entrenar Restricted Boltzmann Machines y otros modelos generativos.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="simulator">
+      <h2><i class="fas fa-flask"></i> Simulador Interactivo: Modelo Ising 2D</h2>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+        Visualización de un sistema de spins binarios con interacciones locales. Haz clic para flipear spins.
+      </p>
+      
+      <canvas id="isingCanvas"></canvas>
+      
+      <div class="controls">
+        <button id="playBtn"><i class="fas fa-play"></i> Iniciar Simulación</button>
+        <button id="pauseBtn" style="background: var(--warn);"><i class="fas fa-pause"></i> Pausar</button>
+        <button id="resetBtn" style="background: var(--danger);"><i class="fas fa-redo"></i> Reiniciar</button>
+        
+        <div class="control-group">
+          <label for="tempSlider">🌡️ Temperatura (β⁻¹): <span id="tempValue">2.27</span></label>
+          <input type="range" id="tempSlider" min="0.1" max="5" step="0.01" value="2.27">
+        </div>
+        
+        <div class="control-group">
+          <label for="couplingSlider">🧲 Acoplamiento (J): <span id="couplingValue">1.0</span></label>
+          <input type="range" id="couplingSlider" min="-2" max="2" step="0.1" value="1">
+        </div>
+        
+        <div class="control-group">
+          <label for="speedSlider">⚡ Velocidad: <span id="speedValue">100</span> ms</label>
+          <input type="range" id="speedSlider" min="10" max="500" step="10" value="100">
+        </div>
+      </div>
+      
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Magnetización</div>
+          <div class="stat-value" id="magnetization">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Energía</div>
+          <div class="stat-value" id="energy">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Iteraciones</div>
+          <div class="stat-value" id="iterations">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Fase</div>
+          <div class="stat-value" id="phase" style="font-size: 1.2rem;">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="simulator">
+      <h2><i class="fas fa-fire"></i> Simulador Interactivo: Conducción de Calor 1D</h2>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+        Visualización de la difusión térmica en una barra unidimensional. Observa cómo el calor se propaga.
+      </p>
+      
+      <canvas id="heatCanvas" width="800" height="300"></canvas>
+      
+      <div class="controls">
+        <button id="heatPlayBtn"><i class="fas fa-play"></i> Iniciar Simulación</button>
+        <button id="heatPauseBtn" style="background: var(--warn);"><i class="fas fa-pause"></i> Pausar</button>
+        <button id="heatResetBtn" style="background: var(--danger);"><i class="fas fa-redo"></i> Reiniciar</button>
+        
+        <div class="control-group">
+          <label for="alphaSlider">🔥 Difusividad (α): <span id="alphaValue">0.01</span></label>
+          <input type="range" id="alphaSlider" min="0.001" max="0.1" step="0.001" value="0.01">
+        </div>
+        
+        <div class="control-group">
+          <label for="heatSpeedSlider">⚡ Velocidad: <span id="heatSpeedValue">50</span> ms</label>
+          <input type="range" id="heatSpeedSlider" min="10" max="200" step="10" value="50">
+        </div>
+      </div>
+      
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Temperatura Máx</div>
+          <div class="stat-value" id="maxTemp">100.0°C</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Temperatura Promedio</div>
+          <div class="stat-value" id="avgTemp">20.0°C</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Iteraciones</div>
+          <div class="stat-value" id="heatIterations">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Entropía</div>
+          <div class="stat-value" id="entropy">0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2><i class="fas fa-code"></i> Instalación y Uso de THRML</h2>
+      
+      <h3 style="color: var(--accent-2); margin-top: 20px;">📦 Instalación</h3>
+      <div class="code-block">
+        <pre># Usando pip
+pip install thrml
+
+# O usando uv (más rápido)
+uv pip install thrml
+
+# Desde el código fuente
+git clone https://github.com/extropic-ai/thrml
+cd thrml
+pip install -e .</pre>
+      </div>
+
+      <h3 style="color: var(--accent-2); margin-top: 30px;">🚀 Ejemplo Básico: Cadena Ising</h3>
+      <div class="code-block">
+        <pre>import jax
+import jax.numpy as jnp
+from thrml import SpinNode, Block, SamplingSchedule, sample_states
+from thrml.models import IsingEBM, IsingSamplingProgram, hinton_init
+
+# Crear 5 nodos de spin conectados en cadena
+nodes = [SpinNode() for _ in range(5)]
+edges = [(nodes[i], nodes[i+1]) for i in range(4)]
+
+# Parámetros del modelo
+biases = jnp.zeros((5,))  # Sin sesgo
+weights = jnp.ones((4,)) * 0.5  # Acoplamiento ferromagnético
+beta = jnp.array(1.0)  # Temperatura inversa
+
+# Crear modelo Ising
+model = IsingEBM(nodes, edges, biases, weights, beta)
+
+# Definir bloques para muestreo (coloreo de dos colores)
+free_blocks = [Block(nodes[::2]), Block(nodes[1::2])]
+program = IsingSamplingProgram(model, free_blocks, clamped_blocks=[])
+
+# Inicializar y muestrear
+key = jax.random.key(0)
+k_init, k_samp = jax.random.split(key, 2)
+init_state = hinton_init(k_init, model, free_blocks, ())
+
+# Configurar schedule: 100 warmup, 1000 muestras, 2 pasos entre muestras
+schedule = SamplingSchedule(n_warmup=100, n_samples=1000, steps_per_sample=2)
+
+# ¡Generar muestras!
+samples = sample_states(k_samp, program, schedule, init_state, [], [Block(nodes)])
+
+print(f"Forma de muestras: {samples[0].shape}")  # (1000, 5)</pre>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2><i class="fas fa-book"></i> Conceptos Clave</h2>
+      
+      <h3 style="color: var(--accent-2);">🧲 Modelo Ising</h3>
+      <p>
+        La función de energía es: <code>E(s) = -β (Σᵢ bᵢsᵢ + Σᵢⱼ Jᵢⱼsᵢsⱼ)</code>
+      </p>
+      <ul style="margin-left: 20px; margin-top: 10px;">
+        <li><strong>s</strong>: Estado de los spins (+1 o -1)</li>
+        <li><strong>b</strong>: Sesgos (biases) - preferencia intrínseca de cada spin</li>
+        <li><strong>J</strong>: Acoplamientos (couplings) - interacción entre spins vecinos</li>
+        <li><strong>β</strong>: Temperatura inversa (β = 1/T)</li>
+      </ul>
+      
+      <h3 style="color: var(--accent-2); margin-top: 25px;">📊 Distribución de Boltzmann</h3>
+      <p>
+        La probabilidad de un estado: <code>P(s) = exp(-βE(s)) / Z</code><br>
+        Estados de <strong>baja energía</strong> son más probables (especialmente a baja temperatura).
+      </p>
+      
+      <h3 style="color: var(--accent-2); margin-top: 25px;">🔄 Muestreo de Gibbs</h3>
+      <p>
+        Actualiza variables una por una condicionando en las demás:
+      </p>
+      <ol style="margin-left: 20px; margin-top: 10px;">
+        <li>Elige un spin <code>i</code></li>
+        <li>Calcula energía con <code>sᵢ = +1</code> y <code>sᵢ = -1</code></li>
+        <li>Actualiza con probabilidad según distribución de Boltzmann</li>
+        <li>Repite hasta alcanzar equilibrio</li>
+      </ol>
+      
+      <h3 style="color: var(--accent-2); margin-top: 25px;">🎨 Block Gibbs</h3>
+      <p>
+        En lugar de actualizar un spin a la vez, actualiza <strong>bloques completos</strong> de spins independientes
+        simultáneamente. Esto acelera dramáticamente el muestreo.
+      </p>
+    </div>
+
+    <div class="info-card">
+      <h2><i class="fas fa-link"></i> Recursos y Referencias</h2>
+      <div class="grid" style="margin-top: 15px;">
+        <div class="feature-card">
+          <h3><i class="fab fa-github"></i> Repositorio GitHub</h3>
+          <p><a href="https://github.com/extropic-ai/thrml" target="_blank">github.com/extropic-ai/thrml</a></p>
+        </div>
+        <div class="feature-card">
+          <h3><i class="fas fa-book-open"></i> Documentación</h3>
+          <p><a href="https://docs.thrml.ai/" target="_blank">docs.thrml.ai</a></p>
+        </div>
+        <div class="feature-card">
+          <h3><i class="fas fa-building"></i> Extropic AI</h3>
+          <p>Startup desarrollando hardware termodinámico para IA</p>
+        </div>
+        <div class="feature-card">
+          <h3><i class="fas fa-graduation-cap"></i> Notebooks</h3>
+          <p>Ejemplos interactivos en <code>examples/</code> del repo</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card" style="background: linear-gradient(135deg, rgba(245,158,11,0.1) 0%, rgba(239,68,68,0.1) 100%); border-color: rgba(245,158,11,0.3);">
+      <h2><i class="fas fa-flask"></i> Posibles Experimentos</h2>
+      <ul style="margin-left: 20px; margin-top: 15px; line-height: 2;">
+        <li>🧪 <strong>Simulación de transiciones de fase</strong> - Observar cambios ferromagnético ↔ paramagnético</li>
+        <li>🧠 <strong>Entrenar Restricted Boltzmann Machine</strong> - Red neuronal generativa en MNIST</li>
+        <li>🔍 <strong>Optimización combinatoria</strong> - Resolver problemas NP-hard como TSP o Max-Cut</li>
+        <li>🎲 <strong>Modelos Potts</strong> - Extensión a variables con más de 2 estados</li>
+        <li>⚡ <strong>Benchmarking GPU</strong> - Comparar rendimiento con hardware especializado</li>
+        <li>🌐 <strong>Grafos custom</strong> - Topologías de Pegasus, Chimera, o grafos aleatorios</li>
+      </ul>
+    </div>
+
+    <div class="simulator">
+      <h2><i class="fas fa-dice"></i> Simulador Interactivo: Modelo Potts (q=4 estados)</h2>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+        Extensión del modelo Ising con múltiples estados. Cada spin puede tener 4 colores diferentes.
+      </p>
+      
+      <canvas id="pottsCanvas"></canvas>
+      
+      <div class="controls">
+        <button id="pottsPlayBtn"><i class="fas fa-play"></i> Iniciar Simulación</button>
+        <button id="pottsPauseBtn" style="background: var(--warn);"><i class="fas fa-pause"></i> Pausar</button>
+        <button id="pottsResetBtn" style="background: var(--danger);"><i class="fas fa-redo"></i> Reiniciar</button>
+        
+        <div class="control-group">
+          <label for="pottsTempSlider">🌡️ Temperatura (β⁻¹): <span id="pottsTempValue">1.00</span></label>
+          <input type="range" id="pottsTempSlider" min="0.1" max="3" step="0.01" value="1.00">
+        </div>
+        
+        <div class="control-group">
+          <label for="pottsSpeedSlider">⚡ Velocidad: <span id="pottsSpeedValue">50</span> ms</label>
+          <input type="range" id="pottsSpeedSlider" min="10" max="200" step="10" value="50">
+        </div>
+      </div>
+      
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Orden</div>
+          <div class="stat-value" id="pottsOrder">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Energía</div>
+          <div class="stat-value" id="pottsEnergy">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Iteraciones</div>
+          <div class="stat-value" id="pottsIterations">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Fase</div>
+          <div class="stat-value" id="pottsPhase" style="font-size: 1.2rem;">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="simulator">
+      <h2><i class="fas fa-route"></i> Simulador Interactivo: Optimización TSP</h2>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+        Resolución del Problema del Viajante (TSP) usando algoritmos termodinámicos.
+      </p>
+      
+      <canvas id="tspCanvas" width="600" height="400"></canvas>
+      
+      <div class="controls">
+        <button id="tspPlayBtn"><i class="fas fa-play"></i> Iniciar Optimización</button>
+        <button id="tspPauseBtn" style="background: var(--warn);"><i class="fas fa-pause"></i> Pausar</button>
+        <button id="tspResetBtn" style="background: var(--danger);"><i class="fas fa-redo"></i> Nueva Ruta</button>
+        
+        <div class="control-group">
+          <label for="tspTempSlider">🌡️ Temperatura: <span id="tspTempValue">1000</span></label>
+          <input type="range" id="tspTempSlider" min="1" max="5000" step="10" value="1000">
+        </div>
+        
+        <div class="control-group">
+          <label for="tspSpeedSlider">⚡ Velocidad: <span id="tspSpeedValue">100</span> ms</label>
+          <input type="range" id="tspSpeedSlider" min="10" max="500" step="10" value="100">
+        </div>
+      </div>
+      
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Distancia</div>
+          <div class="stat-value" id="tspDistance">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Mejor Distancia</div>
+          <div class="stat-value" id="tspBestDistance">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Iteraciones</div>
+          <div class="stat-value" id="tspIterations">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Mejoras</div>
+          <div class="stat-value" id="tspImprovements">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="simulator">
+      <h2><i class="fas fa-brain"></i> Simulador Interactivo: Restricted Boltzmann Machine</h2>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+        Red neuronal generativa básica. Observa el paisaje de energía durante el entrenamiento.
+      </p>
+      
+      <canvas id="rbmCanvas" width="600" height="400"></canvas>
+      
+      <div class="controls">
+        <button id="rbmPlayBtn"><i class="fas fa-play"></i> Iniciar Entrenamiento</button>
+        <button id="rbmPauseBtn" style="background: var(--warn);"><i class="fas fa-pause"></i> Pausar</button>
+        <button id="rbmResetBtn" style="background: var(--danger);"><i class="fas fa-redo"></i> Reiniciar</button>
+        
+        <div class="control-group">
+          <label for="rbmLearningSlider">📚 Tasa de Aprendizaje: <span id="rbmLearningValue">0.1</span></label>
+          <input type="range" id="rbmLearningSlider" min="0.01" max="1" step="0.01" value="0.1">
+        </div>
+        
+        <div class="control-group">
+          <label for="rbmSpeedSlider">⚡ Velocidad: <span id="rbmSpeedValue">200</span> ms</label>
+          <input type="range" id="rbmSpeedSlider" min="50" max="1000" step="50" value="200">
+        </div>
+      </div>
+      
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Energía</div>
+          <div class="stat-value" id="rbmEnergy">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Época</div>
+          <div class="stat-value" id="rbmEpoch">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Reconstrucción</div>
+          <div class="stat-value" id="rbmReconstruction">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Estado</div>
+          <div class="stat-value" id="rbmState">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="simulator">
+      <h2><i class="fas fa-project-diagram"></i> Simulador Interactivo: Grafos Custom</h2>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+        Define topologías de grafo personalizadas. Prueba con Pegasus, Chimera, o diseños propios.
+      </p>
+      
+      <canvas id="graphCanvas" width="600" height="400"></canvas>
+      
+      <div class="controls">
+        <button id="graphPlayBtn"><i class="fas fa-play"></i> Iniciar Simulación</button>
+        <button id="graphPauseBtn" style="background: var(--warn);"><i class="fas fa-pause"></i> Pausar</button>
+        <button id="graphResetBtn" style="background: var(--danger);"><i class="fas fa-redo"></i> Reiniciar</button>
+        
+        <div class="control-group">
+          <label for="graphTypeSelect">🌐 Topología:</label>
+          <select id="graphTypeSelect">
+            <option value="grid">Cuadrícula</option>
+            <option value="random">Aleatorio</option>
+            <option value="pegasus">Pegasus</option>
+            <option value="chimera">Chimera</option>
+            <option value="complete">Completo</option>
+          </select>
+        </div>
+        
+        <div class="control-group">
+          <label for="graphSpeedSlider">⚡ Velocidad: <span id="graphSpeedValue">100</span> ms</label>
+          <input type="range" id="graphSpeedSlider" min="10" max="500" step="10" value="100">
+        </div>
+      </div>
+      
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Nodos</div>
+          <div class="stat-value" id="graphNodes">16</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Conexiones</div>
+          <div class="stat-value" id="graphEdges">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Magnetización</div>
+          <div class="stat-value" id="graphMagnetization">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Energía</div>
+          <div class="stat-value" id="graphEnergy">0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <footer style="text-align: center; margin-top: 50px; color: var(--muted); padding: 20px;">
+      <p>🔬 Proyecto Experimental • Basado en <a href="https://github.com/extropic-ai/thrml" target="_blank">THRML by Extropic AI</a></p>
+      <p style="margin-top: 10px;">Requiere Python 3.10+, JAX, y (opcionalmente) GPU para mejor rendimiento</p>
+    </footer>
+  </div>
+
+  <script>
+    // ===== SIMULADOR ISING 2D =====
+    const canvas = document.getElementById('isingCanvas');
+    const ctx = canvas.getContext('2d');
+    const gridSize = 50;
+    let cellSize;
+    let spins = [];
+    let temperature = 2.27; // Cerca de la temperatura crítica de Ising 2D
+    let coupling = 1.0;
+    let isRunning = false;
+    let intervalId = null;
+    let iterations = 0;
+    let speed = 100;
+
+    // Configurar canvas
+    function setupCanvas() {
+      const size = Math.min(500, window.innerWidth - 40);
+      canvas.width = size;
+      canvas.height = size;
+      cellSize = size / gridSize;
+    }
+
+    // Inicializar grid con spins aleatorios
+    function initializeSpins() {
+      spins = [];
+      for (let i = 0; i < gridSize; i++) {
+        spins[i] = [];
+        for (let j = 0; j < gridSize; j++) {
+          spins[i][j] = Math.random() < 0.5 ? 1 : -1;
+        }
+      }
+      iterations = 0;
+      updateStats();
+      draw();
+    }
+
+    // Dibujar el grid
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+          ctx.fillStyle = spins[i][j] === 1 ? '#60a5fa' : '#1e293b';
+          ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+          
+          // Borde sutil
+          ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+          ctx.strokeRect(j * cellSize, i * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    // Calcular energía local de un spin
+    function localEnergy(i, j) {
+      const spin = spins[i][j];
+      let neighbors = 0;
+      
+      // Condiciones de frontera periódicas
+      neighbors += spins[(i - 1 + gridSize) % gridSize][j];
+      neighbors += spins[(i + 1) % gridSize][j];
+      neighbors += spins[i][(j - 1 + gridSize) % gridSize];
+      neighbors += spins[i][(j + 1) % gridSize];
+      
+      return -coupling * spin * neighbors;
+    }
+
+    // Un paso del algoritmo Metropolis-Hastings
+    function metropolisStep() {
+      for (let step = 0; step < gridSize * gridSize; step++) {
+        const i = Math.floor(Math.random() * gridSize);
+        const j = Math.floor(Math.random() * gridSize);
+        
+        const energyBefore = localEnergy(i, j);
+        spins[i][j] *= -1; // Flip
+        const energyAfter = localEnergy(i, j);
+        
+        const deltaE = energyAfter - energyBefore;
+        
+        // Criterio de Metropolis
+        if (deltaE > 0 && Math.random() > Math.exp(-deltaE / temperature)) {
+          spins[i][j] *= -1; // Revertir flip
+        }
+      }
+      
+      iterations++;
+      updateStats();
+      draw();
+    }
+
+    // Calcular magnetización total
+    function calculateMagnetization() {
+      let sum = 0;
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+          sum += spins[i][j];
+        }
+      }
+      return sum / (gridSize * gridSize);
+    }
+
+    // Calcular energía total
+    function calculateEnergy() {
+      let energy = 0;
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+          const spin = spins[i][j];
+          const right = spins[i][(j + 1) % gridSize];
+          const down = spins[(i + 1) % gridSize][j];
+          energy -= coupling * spin * (right + down);
+        }
+      }
+      return energy / (gridSize * gridSize);
+    }
+
+    // Determinar fase (ferromagnética vs paramagnética)
+    function determinePhase() {
+      const mag = Math.abs(calculateMagnetization());
+      const criticalTemp = 2.269; // Temperatura crítica exacta para Ising 2D
+      
+      if (temperature < criticalTemp && mag > 0.5) {
+        return '🧲 Ferromagnética';
+      } else if (temperature > criticalTemp && mag < 0.3) {
+        return '🌡️ Paramagnética';
+      } else {
+        return '⚠️ Transición';
+      }
+    }
+
+    // Actualizar estadísticas
+    function updateStats() {
+      document.getElementById('magnetization').textContent = calculateMagnetization().toFixed(3);
+      document.getElementById('energy').textContent = calculateEnergy().toFixed(2);
+      document.getElementById('iterations').textContent = iterations;
+      document.getElementById('phase').textContent = determinePhase();
+    }
+
+    // Click en canvas para flipear spin manual
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const i = Math.floor(y / cellSize);
+      const j = Math.floor(x / cellSize);
+      
+      if (i >= 0 && i < gridSize && j >= 0 && j < gridSize) {
+        spins[i][j] *= -1;
+        updateStats();
+        draw();
+      }
+    });
+
+    // Controles
+    document.getElementById('playBtn').addEventListener('click', () => {
+      if (!isRunning) {
+        isRunning = true;
+        intervalId = setInterval(metropolisStep, speed);
+      }
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      isRunning = false;
+      if (intervalId) clearInterval(intervalId);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      isRunning = false;
+      if (intervalId) clearInterval(intervalId);
+      initializeSpins();
+    });
+
+    document.getElementById('tempSlider').addEventListener('input', (e) => {
+      temperature = parseFloat(e.target.value);
+      document.getElementById('tempValue').textContent = temperature.toFixed(2);
+      updateStats();
+    });
+
+    document.getElementById('couplingSlider').addEventListener('input', (e) => {
+      coupling = parseFloat(e.target.value);
+      document.getElementById('couplingValue').textContent = coupling.toFixed(1);
+      updateStats();
+    });
+
+    document.getElementById('speedSlider').addEventListener('input', (e) => {
+      speed = parseInt(e.target.value);
+      document.getElementById('speedValue').textContent = speed;
+      if (isRunning) {
+        clearInterval(intervalId);
+        intervalId = setInterval(metropolisStep, speed);
+      }
+    });
+
+    // Inicializar
+    setupCanvas();
+    initializeSpins();
+    
+    // Responsive
+    window.addEventListener('resize', () => {
+      setupCanvas();
+      draw();
+    });
+
+    // ===== SIMULADOR CONDUCCIÓN DE CALOR 1D =====
+    const heatCanvas = document.getElementById('heatCanvas');
+    const heatCtx = heatCanvas.getContext('2d');
+    const N = 200; // Número de puntos
+    const L = 1.0; // Longitud
+    const dx = L / (N - 1);
+    let T = new Array(N).fill(0); // Temperaturas
+    let alpha = 0.01; // Difusividad térmica
+    let dt = 0.0001; // Paso de tiempo
+    let heatIsRunning = false;
+    let heatIntervalId = null;
+    let heatIterations = 0;
+    let heatSpeed = 50;
+
+    // Configurar canvas responsivo
+    function setupHeatCanvas() {
+      const container = heatCanvas.parentElement;
+      const maxWidth = Math.min(container.offsetWidth - 40, 800);
+      heatCanvas.width = maxWidth;
+      heatCanvas.height = 300;
+    }
+
+    // Inicializar temperaturas
+    function initializeHeat() {
+      T = new Array(N).fill(20.0); // Temperatura ambiente
+      // Región caliente en el centro
+      const centerStart = Math.floor(N * 0.4);
+      const centerEnd = Math.floor(N * 0.6);
+      for (let i = centerStart; i < centerEnd; i++) {
+        T[i] = 100.0;
+      }
+      heatIterations = 0;
+      updateHeatStats();
+      drawHeat();
+    }
+
+    // Dibujar el perfil de temperatura
+    function drawHeat() {
+      heatCtx.clearRect(0, 0, heatCanvas.width, heatCanvas.height);
+      
+      // Dibujar fondo
+      heatCtx.fillStyle = '#0f172a';
+      heatCtx.fillRect(0, 0, heatCanvas.width, heatCanvas.height);
+      
+      // Dibujar perfil de temperatura
+      heatCtx.strokeStyle = '#60a5fa';
+      heatCtx.lineWidth = 2;
+      heatCtx.beginPath();
+      
+      for (let i = 0; i < N; i++) {
+        const x = (i / (N - 1)) * heatCanvas.width;
+        const y = heatCanvas.height - (T[i] / 120) * heatCanvas.height; // Escalar a 120°C max
+        if (i === 0) {
+          heatCtx.moveTo(x, y);
+        } else {
+          heatCtx.lineTo(x, y);
+        }
+      }
+      heatCtx.stroke();
+      
+      // Dibujar puntos de temperatura
+      heatCtx.fillStyle = '#ef4444';
+      for (let i = 0; i < N; i += 20) { // Cada 20 puntos para no sobrecargar
+        const x = (i / (N - 1)) * heatCanvas.width;
+        const y = heatCanvas.height - (T[i] / 120) * heatCanvas.height;
+        heatCtx.beginPath();
+        heatCtx.arc(x, y, 2, 0, 2 * Math.PI);
+        heatCtx.fill();
+      }
+      
+      // Etiquetas
+      heatCtx.fillStyle = '#94a3b8';
+      heatCtx.font = '12px system-ui';
+      heatCtx.fillText('0°C', 10, heatCanvas.height - 10);
+      heatCtx.fillText('100°C', 10, 20);
+      heatCtx.fillText('Posición (x)', heatCanvas.width / 2 - 40, heatCanvas.height + 20);
+    }
+
+    // Paso de simulación de calor
+    function heatStep() {
+      const T_new = [...T];
+      for (let i = 1; i < N - 1; i++) {
+        T_new[i] = T[i] + alpha * dt / (dx * dx) * (T[i + 1] - 2 * T[i] + T[i - 1]);
+      }
+      T = T_new;
+      heatIterations++;
+      updateHeatStats();
+      drawHeat();
+    }
+
+    // Calcular estadísticas
+    function updateHeatStats() {
+      const maxTemp = Math.max(...T);
+      const avgTemp = T.reduce((a, b) => a + b, 0) / N;
+      const entropy = -T.reduce((sum, temp) => sum + (temp > 0 ? temp * Math.log(temp + 1e-10) : 0), 0);
+      
+      document.getElementById('maxTemp').textContent = maxTemp.toFixed(1) + '°C';
+      document.getElementById('avgTemp').textContent = avgTemp.toFixed(1) + '°C';
+      document.getElementById('heatIterations').textContent = heatIterations;
+      document.getElementById('entropy').textContent = entropy.toFixed(2);
+    }
+
+    // Controles de calor
+    document.getElementById('heatPlayBtn').addEventListener('click', () => {
+      if (!heatIsRunning) {
+        heatIsRunning = true;
+        heatIntervalId = setInterval(heatStep, heatSpeed);
+      }
+    });
+
+    document.getElementById('heatPauseBtn').addEventListener('click', () => {
+      if (heatIsRunning) {
+        heatIsRunning = false;
+        clearInterval(heatIntervalId);
+      }
+    });
+
+    document.getElementById('heatResetBtn').addEventListener('click', () => {
+      if (heatIsRunning) {
+        heatIsRunning = false;
+        clearInterval(heatIntervalId);
+      }
+      initializeHeat();
+    });
+
+    document.getElementById('alphaSlider').addEventListener('input', (e) => {
+      alpha = parseFloat(e.target.value);
+      document.getElementById('alphaValue').textContent = alpha.toFixed(3);
+    });
+
+    document.getElementById('heatSpeedSlider').addEventListener('input', (e) => {
+      heatSpeed = parseInt(e.target.value);
+      document.getElementById('heatSpeedValue').textContent = heatSpeed;
+      if (heatIsRunning) {
+        clearInterval(heatIntervalId);
+        heatIntervalId = setInterval(heatStep, heatSpeed);
+      }
+    });
+
+    // Inicializar simulación de calor
+    setupHeatCanvas();
+    initializeHeat();
+
+    // Responsive para calor
+    window.addEventListener('resize', () => {
+      setupCanvas();
+      draw();
+      setupHeatCanvas();
+      drawHeat();
+    });
+
+    // ===== SIMULADOR MODELO POTTS =====
+    const pottsCanvas = document.getElementById('pottsCanvas');
+    const pottsCtx = pottsCanvas.getContext('2d');
+    const pottsGridSize = 40;
+    let pottsCellSize;
+    let pottsSpins = []; // 0, 1, 2, 3 para 4 estados
+    let pottsTemperature = 1.0;
+    let pottsIsRunning = false;
+    let pottsIntervalId = null;
+    let pottsIterations = 0;
+    let pottsSpeed = 50;
+    const pottsColors = ['#ef4444', '#22c55e', '#3b82f6', '#f59e0b']; // Rojo, Verde, Azul, Naranja
+
+    // Configurar canvas Potts
+    function setupPottsCanvas() {
+      const size = Math.min(500, window.innerWidth - 40);
+      pottsCanvas.width = size;
+      pottsCanvas.height = size;
+      pottsCellSize = size / pottsGridSize;
+    }
+
+    // Inicializar spins Potts
+    function initializePottsSpins() {
+      pottsSpins = [];
+      for (let i = 0; i < pottsGridSize; i++) {
+        pottsSpins[i] = [];
+        for (let j = 0; j < pottsGridSize; j++) {
+          pottsSpins[i][j] = Math.floor(Math.random() * 4);
+        }
+      }
+      pottsIterations = 0;
+      updatePottsStats();
+      drawPotts();
+    }
+
+    // Dibujar Potts
+    function drawPotts() {
+      pottsCtx.clearRect(0, 0, pottsCanvas.width, pottsCanvas.height);
+      
+      for (let i = 0; i < pottsGridSize; i++) {
+        for (let j = 0; j < pottsGridSize; j++) {
+          pottsCtx.fillStyle = pottsColors[pottsSpins[i][j]];
+          pottsCtx.fillRect(j * pottsCellSize, i * pottsCellSize, pottsCellSize, pottsCellSize);
+          
+          // Bordes
+          pottsCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+          pottsCtx.lineWidth = 1;
+          pottsCtx.strokeRect(j * pottsCellSize, i * pottsCellSize, pottsCellSize, pottsCellSize);
+        }
+      }
+    }
+
+    // Paso de Monte Carlo para Potts
+    function pottsMetropolisStep() {
+      for (let step = 0; step < pottsGridSize * pottsGridSize; step++) {
+        const i = Math.floor(Math.random() * pottsGridSize);
+        const j = Math.floor(Math.random() * pottsGridSize);
+        
+        const currentSpin = pottsSpins[i][j];
+        const newSpin = Math.floor(Math.random() * 4);
+        
+        if (newSpin === currentSpin) continue;
+        
+        // Calcular cambio de energía
+        let deltaE = 0;
+        const neighbors = [
+          [i-1, j], [i+1, j], [i, j-1], [i, j+1]
+        ];
+        
+        for (const [ni, nj] of neighbors) {
+          if (ni >= 0 && ni < pottsGridSize && nj >= 0 && nj < pottsGridSize) {
+            const neighborSpin = pottsSpins[ni][nj];
+            deltaE -= (currentSpin === neighborSpin ? 1 : 0) - (newSpin === neighborSpin ? 1 : 0);
+          }
+        }
+        
+        // Aceptar o rechazar
+        if (deltaE <= 0 || Math.random() < Math.exp(-deltaE / pottsTemperature)) {
+          pottsSpins[i][j] = newSpin;
+        }
+      }
+      
+      pottsIterations++;
+      updatePottsStats();
+      drawPotts();
+    }
+
+    // Calcular estadísticas Potts
+    function updatePottsStats() {
+      let totalEnergy = 0;
+      let order = 0;
+      
+      for (let i = 0; i < pottsGridSize; i++) {
+        for (let j = 0; j < pottsGridSize; j++) {
+          const neighbors = [
+            [i-1, j], [i+1, j], [i, j-1], [i, j+1]
+          ];
+          
+          for (const [ni, nj] of neighbors) {
+            if (ni >= 0 && ni < pottsGridSize && nj >= 0 && nj < pottsGridSize) {
+              if (pottsSpins[i][j] === pottsSpins[ni][nj]) {
+                totalEnergy -= 1;
+              }
+            }
+          }
+        }
+      }
+      
+      // Calcular orden (fracción de enlaces satisfechos)
+      const maxEnergy = -2 * pottsGridSize * pottsGridSize; // Cada enlace contribuye -1 máximo
+      order = -totalEnergy / Math.abs(maxEnergy);
+      
+      document.getElementById('pottsOrder').textContent = order.toFixed(3);
+      document.getElementById('pottsEnergy').textContent = totalEnergy.toFixed(1);
+      document.getElementById('pottsIterations').textContent = pottsIterations;
+      document.getElementById('pottsPhase').textContent = order > 0.7 ? '🧲 Ordenado' : '🌪️ Desordenado';
+    }
+
+    // Controles Potts
+    document.getElementById('pottsPlayBtn').addEventListener('click', () => {
+      if (!pottsIsRunning) {
+        pottsIsRunning = true;
+        pottsIntervalId = setInterval(pottsMetropolisStep, pottsSpeed);
+      }
+    });
+
+    document.getElementById('pottsPauseBtn').addEventListener('click', () => {
+      if (pottsIsRunning) {
+        pottsIsRunning = false;
+        clearInterval(pottsIntervalId);
+      }
+    });
+
+    document.getElementById('pottsResetBtn').addEventListener('click', () => {
+      if (pottsIsRunning) {
+        pottsIsRunning = false;
+        clearInterval(pottsIntervalId);
+      }
+      initializePottsSpins();
+    });
+
+    document.getElementById('pottsTempSlider').addEventListener('input', (e) => {
+      pottsTemperature = parseFloat(e.target.value);
+      document.getElementById('pottsTempValue').textContent = pottsTemperature.toFixed(2);
+    });
+
+    document.getElementById('pottsSpeedSlider').addEventListener('input', (e) => {
+      pottsSpeed = parseInt(e.target.value);
+      document.getElementById('pottsSpeedValue').textContent = pottsSpeed;
+      if (pottsIsRunning) {
+        clearInterval(pottsIntervalId);
+        pottsIntervalId = setInterval(pottsMetropolisStep, pottsSpeed);
+      }
+    });
+
+    // ===== SIMULADOR TSP =====
+    const tspCanvas = document.getElementById('tspCanvas');
+    const tspCtx = tspCanvas.getContext('2d');
+    const numCities = 15;
+    let cities = [];
+    let currentRoute = [];
+    let bestRoute = [];
+    let currentDistance = 0;
+    let bestDistance = Infinity;
+    let tspTemperature = 1000;
+    let tspIsRunning = false;
+    let tspIntervalId = null;
+    let tspIterations = 0;
+    let tspImprovements = 0;
+    let tspSpeed = 100;
+
+    // Generar ciudades aleatorias
+    function generateCities() {
+      cities = [];
+      for (let i = 0; i < numCities; i++) {
+        cities.push({
+          x: 50 + Math.random() * (tspCanvas.width - 100),
+          y: 50 + Math.random() * (tspCanvas.height - 100)
+        });
+      }
+    }
+
+    // Calcular distancia entre dos ciudades
+    function distance(city1, city2) {
+      return Math.sqrt((city1.x - city2.x) ** 2 + (city1.y - city2.y) ** 2);
+    }
+
+    // Calcular distancia total de una ruta
+    function routeDistance(route) {
+      let dist = 0;
+      for (let i = 0; i < route.length - 1; i++) {
+        dist += distance(cities[route[i]], cities[route[i + 1]]);
+      }
+      dist += distance(cities[route[route.length - 1]], cities[route[0]]);
+      return dist;
+    }
+
+    // Inicializar TSP
+    function initializeTSP() {
+      generateCities();
+      currentRoute = Array.from({length: numCities}, (_, i) => i);
+      bestRoute = [...currentRoute];
+      currentDistance = routeDistance(currentRoute);
+      bestDistance = currentDistance;
+      tspIterations = 0;
+      tspImprovements = 0;
+      updateTSPStats();
+      drawTSP();
+    }
+
+    // Dibujar TSP
+    function drawTSP() {
+      tspCtx.clearRect(0, 0, tspCanvas.width, tspCanvas.height);
+      
+      // Dibujar conexiones
+      tspCtx.strokeStyle = 'rgba(96,165,250,0.3)';
+      tspCtx.lineWidth = 2;
+      tspCtx.beginPath();
+      for (let i = 0; i < currentRoute.length - 1; i++) {
+        const city1 = cities[currentRoute[i]];
+        const city2 = cities[currentRoute[i + 1]];
+        tspCtx.moveTo(city1.x, city1.y);
+        tspCtx.lineTo(city2.x, city2.y);
+      }
+      const lastCity = cities[currentRoute[currentRoute.length - 1]];
+      const firstCity = cities[currentRoute[0]];
+      tspCtx.moveTo(lastCity.x, lastCity.y);
+      tspCtx.lineTo(firstCity.x, firstCity.y);
+      tspCtx.stroke();
+      
+      // Dibujar mejor ruta
+      tspCtx.strokeStyle = 'rgba(34,197,94,0.8)';
+      tspCtx.lineWidth = 3;
+      tspCtx.beginPath();
+      for (let i = 0; i < bestRoute.length - 1; i++) {
+        const city1 = cities[bestRoute[i]];
+        const city2 = cities[bestRoute[i + 1]];
+        tspCtx.moveTo(city1.x, city1.y);
+        tspCtx.lineTo(city2.x, city2.y);
+      }
+      const bestLast = cities[bestRoute[bestRoute.length - 1]];
+      const bestFirst = cities[bestRoute[0]];
+      tspCtx.moveTo(bestLast.x, bestLast.y);
+      tspCtx.lineTo(bestFirst.x, bestFirst.y);
+      tspCtx.stroke();
+      
+      // Dibujar ciudades
+      for (let i = 0; i < cities.length; i++) {
+        tspCtx.fillStyle = '#60a5fa';
+        tspCtx.beginPath();
+        tspCtx.arc(cities[i].x, cities[i].y, 8, 0, 2 * Math.PI);
+        tspCtx.fill();
+        
+        tspCtx.fillStyle = '#ffffff';
+        tspCtx.font = '12px Arial';
+        tspCtx.textAlign = 'center';
+        tspCtx.fillText((i + 1).toString(), cities[i].x, cities[i].y + 4);
+      }
+    }
+
+    // Paso de simulated annealing para TSP
+    function tspStep() {
+      // Generar vecino (swap de dos ciudades)
+      const i = Math.floor(Math.random() * numCities);
+      let j = Math.floor(Math.random() * numCities);
+      while (j === i) j = Math.floor(Math.random() * numCities);
+      
+      const newRoute = [...currentRoute];
+      [newRoute[i], newRoute[j]] = [newRoute[j], newRoute[i]];
+      
+      const newDistance = routeDistance(newRoute);
+      const deltaE = newDistance - currentDistance;
+      
+      // Aceptar o rechazar
+      if (deltaE < 0 || Math.random() < Math.exp(-deltaE / tspTemperature)) {
+        currentRoute = newRoute;
+        currentDistance = newDistance;
+        
+        if (currentDistance < bestDistance) {
+          bestDistance = currentDistance;
+          bestRoute = [...currentRoute];
+          tspImprovements++;
+        }
+      }
+      
+      // Enfriar temperatura
+      tspTemperature *= 0.999;
+      
+      tspIterations++;
+      updateTSPStats();
+      drawTSP();
+    }
+
+    // Actualizar estadísticas TSP
+    function updateTSPStats() {
+      document.getElementById('tspDistance').textContent = currentDistance.toFixed(1);
+      document.getElementById('tspBestDistance').textContent = bestDistance.toFixed(1);
+      document.getElementById('tspIterations').textContent = tspIterations;
+      document.getElementById('tspImprovements').textContent = tspImprovements;
+    }
+
+    // Controles TSP
+    document.getElementById('tspPlayBtn').addEventListener('click', () => {
+      if (!tspIsRunning) {
+        tspIsRunning = true;
+        tspIntervalId = setInterval(tspStep, tspSpeed);
+      }
+    });
+
+    document.getElementById('tspPauseBtn').addEventListener('click', () => {
+      if (tspIsRunning) {
+        tspIsRunning = false;
+        clearInterval(tspIntervalId);
+      }
+    });
+
+    document.getElementById('tspResetBtn').addEventListener('click', () => {
+      if (tspIsRunning) {
+        tspIsRunning = false;
+        clearInterval(tspIntervalId);
+      }
+      initializeTSP();
+    });
+
+    document.getElementById('tspTempSlider').addEventListener('input', (e) => {
+      tspTemperature = parseFloat(e.target.value);
+      document.getElementById('tspTempValue').textContent = tspTemperature.toFixed(0);
+    });
+
+    document.getElementById('tspSpeedSlider').addEventListener('input', (e) => {
+      tspSpeed = parseInt(e.target.value);
+      document.getElementById('tspSpeedValue').textContent = tspSpeed;
+      if (tspIsRunning) {
+        clearInterval(tspIntervalId);
+        tspIntervalId = setInterval(tspStep, tspSpeed);
+      }
+    });
+
+    // ===== SIMULADOR RBM =====
+    const rbmCanvas = document.getElementById('rbmCanvas');
+    const rbmCtx = rbmCanvas.getContext('2d');
+    const visibleUnits = 8;
+    const hiddenUnits = 6;
+    let weights = [];
+    let visibleBiases = [];
+    let hiddenBiases = [];
+    let visibleStates = [];
+    let hiddenStates = [];
+    let rbmLearningRate = 0.1;
+    let rbmIsRunning = false;
+    let rbmIntervalId = null;
+    let rbmEpoch = 0;
+    let rbmSpeed = 200;
+    let trainingData = [];
+
+    // Generar datos de entrenamiento sintéticos
+    function generateTrainingData() {
+      trainingData = [];
+      for (let i = 0; i < 10; i++) {
+        const pattern = [];
+        for (let j = 0; j < visibleUnits; j++) {
+          pattern.push(Math.random() > 0.5 ? 1 : 0);
+        }
+        trainingData.push(pattern);
+      }
+    }
+
+    // Inicializar RBM
+    function initializeRBM() {
+      weights = [];
+      for (let i = 0; i < visibleUnits; i++) {
+        weights[i] = [];
+        for (let j = 0; j < hiddenUnits; j++) {
+          weights[i][j] = (Math.random() - 0.5) * 0.1;
+        }
+      }
+      
+      visibleBiases = new Array(visibleUnits).fill(0);
+      hiddenBiases = new Array(hiddenUnits).fill(0);
+      visibleStates = new Array(visibleUnits).fill(0);
+      hiddenStates = new Array(hiddenUnits).fill(0);
+      
+      generateTrainingData();
+      rbmEpoch = 0;
+      updateRBMStats();
+      drawRBM();
+    }
+
+    // Dibujar RBM
+    function drawRBM() {
+      rbmCtx.clearRect(0, 0, rbmCanvas.width, rbmCanvas.height);
+      
+      const centerX = rbmCanvas.width / 2;
+      const visibleY = 100;
+      const hiddenY = rbmCanvas.height - 100;
+      const visibleSpacing = rbmCanvas.width / (visibleUnits + 1);
+      const hiddenSpacing = rbmCanvas.width / (hiddenUnits + 1);
+      
+      // Dibujar unidades visibles
+      for (let i = 0; i < visibleUnits; i++) {
+        const x = (i + 1) * visibleSpacing;
+        rbmCtx.fillStyle = visibleStates[i] ? '#22c55e' : '#ef4444';
+        rbmCtx.beginPath();
+        rbmCtx.arc(x, visibleY, 15, 0, 2 * Math.PI);
+        rbmCtx.fill();
+        
+        rbmCtx.strokeStyle = '#60a5fa';
+        rbmCtx.lineWidth = 2;
+        rbmCtx.stroke();
+        
+        rbmCtx.fillStyle = '#ffffff';
+        rbmCtx.font = '12px Arial';
+        rbmCtx.textAlign = 'center';
+        rbmCtx.fillText(i + 1, x, visibleY + 4);
+      }
+      
+      // Dibujar unidades ocultas
+      for (let j = 0; j < hiddenUnits; j++) {
+        const x = (j + 1) * hiddenSpacing;
+        rbmCtx.fillStyle = hiddenStates[j] ? '#22c55e' : '#ef4444';
+        rbmCtx.beginPath();
+        rbmCtx.arc(x, hiddenY, 15, 0, 2 * Math.PI);
+        rbmCtx.fill();
+        
+        rbmCtx.strokeStyle = '#a78bfa';
+        rbmCtx.lineWidth = 2;
+        rbmCtx.stroke();
+        
+        rbmCtx.fillStyle = '#ffffff';
+        rbmCtx.font = '12px Arial';
+        rbmCtx.textAlign = 'center';
+        rbmCtx.fillText(j + 1, x, hiddenY + 4);
+      }
+      
+      // Dibujar conexiones
+      for (let i = 0; i < visibleUnits; i++) {
+        for (let j = 0; j < hiddenUnits; j++) {
+          const x1 = (i + 1) * visibleSpacing;
+          const x2 = (j + 1) * hiddenSpacing;
+          const weight = weights[i][j];
+          
+          rbmCtx.strokeStyle = weight > 0 ? 'rgba(34,197,94,0.6)' : 'rgba(239,68,68,0.6)';
+          rbmCtx.lineWidth = Math.abs(weight) * 5 + 1;
+          rbmCtx.beginPath();
+          rbmCtx.moveTo(x1, visibleY + 15);
+          rbmCtx.lineTo(x2, hiddenY - 15);
+          rbmCtx.stroke();
+        }
+      }
+      
+      // Etiquetas
+      rbmCtx.fillStyle = '#94a3b8';
+      rbmCtx.font = '14px Arial';
+      rbmCtx.textAlign = 'center';
+      rbmCtx.fillText('Unidades Visibles', centerX, visibleY - 30);
+      rbmCtx.fillText('Unidades Ocultas', centerX, hiddenY + 30);
+    }
+
+    // Paso de entrenamiento RBM
+    function rbmStep() {
+      // Tomar un patrón aleatorio
+      const pattern = trainingData[Math.floor(Math.random() * trainingData.length)];
+      visibleStates = [...pattern];
+      
+      // Forward pass
+      for (let j = 0; j < hiddenUnits; j++) {
+        let activation = hiddenBiases[j];
+        for (let i = 0; i < visibleUnits; i++) {
+          activation += weights[i][j] * visibleStates[i];
+        }
+        hiddenStates[j] = sigmoid(activation) > Math.random() ? 1 : 0;
+      }
+      
+      // Backward pass (reconstrucción)
+      const reconstructed = [];
+      for (let i = 0; i < visibleUnits; i++) {
+        let activation = visibleBiases[i];
+        for (let j = 0; j < hiddenUnits; j++) {
+          activation += weights[i][j] * hiddenStates[j];
+        }
+        reconstructed[i] = sigmoid(activation) > Math.random() ? 1 : 0;
+      }
+      
+      // Actualizar pesos
+      for (let i = 0; i < visibleUnits; i++) {
+        for (let j = 0; j < hiddenUnits; j++) {
+          const positive = visibleStates[i] * hiddenStates[j];
+          const negative = reconstructed[i] * hiddenStates[j];
+          weights[i][j] += rbmLearningRate * (positive - negative);
+        }
+      }
+      
+      rbmEpoch++;
+      updateRBMStats();
+      drawRBM();
+    }
+
+    function sigmoid(x) {
+      return 1 / (1 + Math.exp(-x));
+    }
+
+    // Calcular energía RBM
+    function calculateRBMEnergy() {
+      let energy = 0;
+      for (let i = 0; i < visibleUnits; i++) {
+        energy -= visibleBiases[i] * visibleStates[i];
+        for (let j = 0; j < hiddenUnits; j++) {
+          energy -= weights[i][j] * visibleStates[i] * hiddenStates[j];
+        }
+      }
+      for (let j = 0; j < hiddenUnits; j++) {
+        energy -= hiddenBiases[j] * hiddenStates[j];
+      }
+      return energy;
+    }
+
+    // Calcular error de reconstrucción
+    function calculateReconstructionError() {
+      let error = 0;
+      for (let i = 0; i < visibleUnits; i++) {
+        const reconstructed = sigmoid(visibleBiases[i] + hiddenStates.reduce((sum, h, j) => sum + weights[i][j] * h, 0));
+        error += Math.abs(visibleStates[i] - reconstructed);
+      }
+      return error / visibleUnits;
+    }
+
+    // Actualizar estadísticas RBM
+    function updateRBMStats() {
+      const energy = calculateRBMEnergy();
+      const reconstruction = calculateReconstructionError();
+      
+      document.getElementById('rbmEnergy').textContent = energy.toFixed(2);
+      document.getElementById('rbmEpoch').textContent = rbmEpoch;
+      document.getElementById('rbmReconstruction').textContent = reconstruction.toFixed(3);
+      document.getElementById('rbmState').textContent = reconstruction < 0.1 ? '🎯 Convergido' : '🔄 Entrenando';
+    }
+
+    // Controles RBM
+    document.getElementById('rbmPlayBtn').addEventListener('click', () => {
+      if (!rbmIsRunning) {
+        rbmIsRunning = true;
+        rbmIntervalId = setInterval(rbmStep, rbmSpeed);
+      }
+    });
+
+    document.getElementById('rbmPauseBtn').addEventListener('click', () => {
+      if (rbmIsRunning) {
+        rbmIsRunning = false;
+        clearInterval(rbmIntervalId);
+      }
+    });
+
+    document.getElementById('rbmResetBtn').addEventListener('click', () => {
+      if (rbmIsRunning) {
+        rbmIsRunning = false;
+        clearInterval(rbmIntervalId);
+      }
+      initializeRBM();
+    });
+
+    document.getElementById('rbmLearningSlider').addEventListener('input', (e) => {
+      rbmLearningRate = parseFloat(e.target.value);
+      document.getElementById('rbmLearningValue').textContent = rbmLearningRate.toFixed(2);
+    });
+
+    document.getElementById('rbmSpeedSlider').addEventListener('input', (e) => {
+      rbmSpeed = parseInt(e.target.value);
+      document.getElementById('rbmSpeedValue').textContent = rbmSpeed;
+      if (rbmIsRunning) {
+        clearInterval(rbmIntervalId);
+        rbmIntervalId = setInterval(rbmStep, rbmSpeed);
+      }
+    });
+
+    // ===== SIMULADOR GRAFOS CUSTOM =====
+    const graphCanvas = document.getElementById('graphCanvas');
+    const graphCtx = graphCanvas.getContext('2d');
+    let graphNodes = [];
+    let graphEdges = [];
+    let graphType = 'grid';
+    let graphIsRunning = false;
+    let graphIntervalId = null;
+    let graphIterations = 0;
+    let graphSpeed = 100;
+
+    // Generar grafo según tipo
+    function generateGraph(type) {
+      graphNodes = [];
+      graphEdges = [];
+      
+      switch (type) {
+        case 'grid':
+          const gridSize = 4;
+          for (let i = 0; i < gridSize; i++) {
+            for (let j = 0; j < gridSize; j++) {
+              const x = 100 + j * 100;
+              const y = 100 + i * 100;
+              graphNodes.push({ x, y, spin: Math.random() > 0.5 ? 1 : -1 });
+            }
+          }
+          // Conexiones cuadrícula
+          for (let i = 0; i < gridSize; i++) {
+            for (let j = 0; j < gridSize; j++) {
+              const idx = i * gridSize + j;
+              if (j < gridSize - 1) graphEdges.push([idx, idx + 1]);
+              if (i < gridSize - 1) graphEdges.push([idx, idx + gridSize]);
+            }
+          }
+          break;
+          
+        case 'random':
+          for (let i = 0; i < 16; i++) {
+            graphNodes.push({
+              x: 50 + Math.random() * (graphCanvas.width - 100),
+              y: 50 + Math.random() * (graphCanvas.height - 100),
+              spin: Math.random() > 0.5 ? 1 : -1
+            });
+          }
+          // Conexiones aleatorias
+          for (let i = 0; i < 16; i++) {
+            for (let j = i + 1; j < 16; j++) {
+              if (Math.random() < 0.3) {
+                graphEdges.push([i, j]);
+              }
+            }
+          }
+          break;
+          
+        case 'pegasus':
+          // Simplified Pegasus-like topology
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 4; j++) {
+              const x = 100 + j * 80;
+              const y = 100 + i * 80;
+              graphNodes.push({ x, y, spin: Math.random() > 0.5 ? 1 : -1 });
+            }
+          }
+          // Pegasus connections (simplified)
+          for (let i = 0; i < 16; i++) {
+            const row = Math.floor(i / 4);
+            const col = i % 4;
+            if (col < 3) graphEdges.push([i, i + 1]);
+            if (row < 3) graphEdges.push([i, i + 4]);
+            if (col < 3 && row < 3) graphEdges.push([i, i + 5]);
+          }
+          break;
+          
+        case 'chimera':
+          // Simplified Chimera-like topology
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 4; j++) {
+              const x = 100 + j * 80;
+              const y = 100 + i * 80;
+              graphNodes.push({ x, y, spin: Math.random() > 0.5 ? 1 : -1 });
+            }
+          }
+          // Chimera connections (horizontal within rows, vertical between)
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 3; j++) {
+              const idx = i * 4 + j;
+              graphEdges.push([idx, idx + 1]); // Horizontal
+              if (i < 3) graphEdges.push([idx, (i + 1) * 4 + j]); // Vertical
+            }
+          }
+          break;
+          
+        case 'complete':
+          for (let i = 0; i < 12; i++) {
+            const angle = (i / 12) * 2 * Math.PI;
+            const radius = 120;
+            const x = graphCanvas.width / 2 + Math.cos(angle) * radius;
+            const y = graphCanvas.height / 2 + Math.sin(angle) * radius;
+            graphNodes.push({ x, y, spin: Math.random() > 0.5 ? 1 : -1 });
+          }
+          // Todas las conexiones
+          for (let i = 0; i < 12; i++) {
+            for (let j = i + 1; j < 12; j++) {
+              graphEdges.push([i, j]);
+            }
+          }
+          break;
+      }
+      
+      graphIterations = 0;
+      updateGraphStats();
+      drawGraph();
+    }
+
+    // Dibujar grafo
+    function drawGraph() {
+      graphCtx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
+      
+      // Dibujar conexiones
+      graphCtx.strokeStyle = 'rgba(96,165,250,0.4)';
+      graphCtx.lineWidth = 2;
+      for (const [i, j] of graphEdges) {
+        const node1 = graphNodes[i];
+        const node2 = graphNodes[j];
+        graphCtx.beginPath();
+        graphCtx.moveTo(node1.x, node1.y);
+        graphCtx.lineTo(node2.x, node2.y);
+        graphCtx.stroke();
+      }
+      
+      // Dibujar nodos
+      for (let i = 0; i < graphNodes.length; i++) {
+        const node = graphNodes[i];
+        graphCtx.fillStyle = node.spin === 1 ? '#22c55e' : '#ef4444';
+        graphCtx.beginPath();
+        graphCtx.arc(node.x, node.y, 12, 0, 2 * Math.PI);
+        graphCtx.fill();
+        
+        graphCtx.strokeStyle = '#60a5fa';
+        graphCtx.lineWidth = 2;
+        graphCtx.stroke();
+        
+        graphCtx.fillStyle = '#ffffff';
+        graphCtx.font = '10px Arial';
+        graphCtx.textAlign = 'center';
+        graphCtx.fillText(i.toString(), node.x, node.y + 3);
+      }
+    }
+
+    // Paso de Monte Carlo para grafo
+    function graphStep() {
+      for (let step = 0; step < Math.min(graphNodes.length, 10); step++) {
+        const idx = Math.floor(Math.random() * graphNodes.length);
+        const node = graphNodes[idx];
+        
+        // Calcular campo local
+        let field = 0;
+        for (const [i, j] of graphEdges) {
+          if (i === idx) field += graphNodes[j].spin;
+          if (j === idx) field += graphNodes[i].spin;
+        }
+        
+        // Probabilidad de flip
+        const beta = 1.0;
+        const deltaE = 2 * node.spin * field;
+        if (deltaE <= 0 || Math.random() < Math.exp(-beta * deltaE)) {
+          node.spin *= -1;
+        }
+      }
+      
+      graphIterations++;
+      updateGraphStats();
+      drawGraph();
+    }
+
+    // Actualizar estadísticas del grafo
+    function updateGraphStats() {
+      const magnetization = graphNodes.reduce((sum, node) => sum + node.spin, 0) / graphNodes.length;
+      let energy = 0;
+      for (const [i, j] of graphEdges) {
+        energy -= graphNodes[i].spin * graphNodes[j].spin;
+      }
+      
+      document.getElementById('graphNodes').textContent = graphNodes.length;
+      document.getElementById('graphEdges').textContent = graphEdges.length;
+      document.getElementById('graphMagnetization').textContent = magnetization.toFixed(3);
+      document.getElementById('graphEnergy').textContent = energy.toFixed(1);
+    }
+
+    // Controles del grafo
+    document.getElementById('graphPlayBtn').addEventListener('click', () => {
+      if (!graphIsRunning) {
+        graphIsRunning = true;
+        graphIntervalId = setInterval(graphStep, graphSpeed);
+      }
+    });
+
+    document.getElementById('graphPauseBtn').addEventListener('click', () => {
+      if (graphIsRunning) {
+        graphIsRunning = false;
+        clearInterval(graphIntervalId);
+      }
+    });
+
+    document.getElementById('graphResetBtn').addEventListener('click', () => {
+      if (graphIsRunning) {
+        graphIsRunning = false;
+        clearInterval(graphIntervalId);
+      }
+      generateGraph(graphType);
+    });
+
+    document.getElementById('graphTypeSelect').addEventListener('change', (e) => {
+      graphType = e.target.value;
+      generateGraph(graphType);
+    });
+
+    document.getElementById('graphSpeedSlider').addEventListener('input', (e) => {
+      graphSpeed = parseInt(e.target.value);
+      document.getElementById('graphSpeedValue').textContent = graphSpeed;
+      if (graphIsRunning) {
+        clearInterval(graphIntervalId);
+        graphIntervalId = setInterval(graphStep, graphSpeed);
+      }
+    });
+
+    // Inicializar todos los simuladores
+    setupPottsCanvas();
+    initializePottsSpins();
+    initializeTSP();
+    initializeRBM();
+    generateGraph('grid');
+
+    // Responsive
+    window.addEventListener('resize', () => {
+      setupCanvas();
+      draw();
+      setupHeatCanvas();
+      drawHeat();
+      setupPottsCanvas();
+      drawPotts();
+    });
+  </script>
+</body>
+</html>
